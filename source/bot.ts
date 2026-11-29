@@ -71,7 +71,7 @@ const dAPIClient = new Client({
 	partials: [Partials.GuildMember, Partials.Message, Partials.Reaction],
 	intents: [IntentsBitField.Flags.Guilds, IntentsBitField.Flags.GuildMembers, IntentsBitField.Flags.GuildMessages, IntentsBitField.Flags.GuildMessageReactions]
 });
-dAPIClient.login((await import("../config/auth.json", { with: { type: "json" } })).token);
+dAPIClient.login((await import("../config/auth.json", { with: { type: "json" } })).default.token);
 
 //#region Event Handlers
 dAPIClient.on(Events.ClientReady, () => {
@@ -89,7 +89,7 @@ dAPIClient.on(Events.ClientReady, () => {
 		(() => {
 			try {
 				import("../config/auth.json", { with: { type: "json" } }).then(auth => {
-					new REST({ version: "10" }).setToken(auth.token).put(
+					new REST({ version: "10" }).setToken(auth.default.token).put(
 						Routes.applicationCommands(auth.botId),
 						{ body: [...slashData, ...contextMenuData] }
 					).then(commands => {
