@@ -17,7 +17,7 @@ const disableReactionToastsOption = new SlashCommandBooleanOption().setName("dis
 
 const mainId = "config-server";
 export default new CommandFunctionality(mainId, "Configure BountyBot settings for this server", PermissionFlagsBits.ManageGuild, false, [InteractionContextType.Guild], 3000,
-	(interaction, theater, isDevMode) => {
+	async (interaction, theater, isDevMode) => {
 		const updatePayload: Partial<DatabaseTypes.Company> = {};
 		let content = "The following server settings have been configured:";
 

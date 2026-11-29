@@ -7,7 +7,7 @@ let logicLayer: LogicLayer;
 
 const mainId = "inventory";
 export default new CommandFunctionality(mainId, "Show your inventory of usable items", PermissionFlagsBits.ViewChannel, false, [InteractionContextType.BotDM, InteractionContextType.Guild, InteractionContextType.PrivateChannel], 3000,
-	(interaction, theater, isDevMode) => {
+	async (interaction, theater, isDevMode) => {
 		logicLayer.items.getInventory(interaction.user.id).then(inventoryMap => {
 			let content = `Here are the items in your inventory (use them with ${commandMention("item")}):\n`;
 			if (inventoryMap.size > 0) {

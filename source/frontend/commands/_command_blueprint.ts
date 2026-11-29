@@ -8,10 +8,10 @@ let logicLayer: LogicLayer;
 const commandOption = new SlashCommandStringOption();
 
 const mainId = "";
-const { subcommandBuilders, executeDictionary: subcommandExecuteDictionary } = await aggregateSubcommands(mainId, []);
+const { subcommandBuilders, subcommandProcedureDictionary } = await aggregateSubcommands(mainId, []);
 export default new CommandFunctionality(mainId, "description", PermissionFlagsBits.ViewChannel, false, [InteractionContextType.BotDM, InteractionContextType.Guild, InteractionContextType.PrivateChannel], 3000,
 	/** Command specifications go here */
-	(interaction, origin, isDevMode) => {
+	async (interaction, origin, isDevMode) => {
 
 	}
 ).setOptions(

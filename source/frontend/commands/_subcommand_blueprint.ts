@@ -4,7 +4,7 @@ import { SubcommandFunctionality } from "../../classes/index.ts";
 const subcommandOption = new SlashCommandStringOption();
 
 export default new SubcommandFunctionality("", "",
-	async function subcommandProcedure(interaction, origin, isDevMode, logicLayer) {
+	async function subcommandProcedure(interaction, theater, isDevMode, logicLayer) {
 
 	}
 ).setOptions(

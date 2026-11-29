@@ -35,7 +35,7 @@ export class InteractionFunctionality {
 	}
 };
 
-type CommandProcedure = (interaction: ChatInputCommandInteraction<"cached">, theater: InteractionTheater, isDevMode: boolean) => void;
+type CommandProcedure = (interaction: ChatInputCommandInteraction<"cached">, theater: InteractionTheater, isDevMode: boolean) => Promise<void>;
 
 export type SupportedSlashCommandOptionType =
 	| SlashCommandStringOption
@@ -57,15 +57,15 @@ export class CommandFunctionality extends InteractionFunctionality {
 	declare execute: CommandProcedure;
 
 	/** Additional wrapper properties for command parsing */
-	constructor(mainIdArgument: string, descriptionArgument: string, defaultMemberPermission: MemberOf<PermissionFlags> | null, isPremiumCommand: boolean, contextEnums: InteractionContextType[], cooldownInMS: number, procedure: CommandProcedure) {
-		super(mainIdArgument, cooldownInMS, procedure);
-		this.isPremium = isPremiumCommand;
+	constructor(mainId: string, description: string, requiredPermission: MemberOf<PermissionFlags> | null, isPremiumArgument: boolean, allowedContexts: InteractionContextType[], cooldownInMS: number, procedure: CommandProcedure) {
+		super(mainId, cooldownInMS, procedure);
+		this.isPremium = isPremiumArgument;
 		this.builder = new SlashCommandBuilder()
-			.setName(mainIdArgument)
-			.setDescription(descriptionArgument)
-			.setContexts(contextEnums);
-		if (defaultMemberPermission) {
-			this.builder.setDefaultMemberPermissions(defaultMemberPermission);
+			.setName(mainId)
+			.setDescription(description)
+			.setContexts(allowedContexts);
+		if (requiredPermission) {
+			this.builder.setDefaultMemberPermissions(requiredPermission);
 		}
 	}
 
@@ -173,25 +173,25 @@ export class SubcommandFunctionality {
 	}
 }
 
-type ButtonProcedure = (interaction: ButtonInteraction<"cached">, theater: InteractionTheater, isDevMode: boolean, ...args: string[]) => void;
+type ButtonProcedure = (interaction: ButtonInteraction<"cached">, theater: InteractionTheater, isDevMode: boolean, args: string[]) => Promise<void>;
 
 export class ButtonFunctionality extends InteractionFunctionality {
 	declare execute: ButtonProcedure;
 
 	/** IHP wrapper for button responses */
-	constructor(mainIdArgument: string, cooldownInMS: number, procedure: ButtonProcedure) {
-		super(mainIdArgument, cooldownInMS, procedure);
+	constructor(mainId: string, cooldownInMS: number, procedure: ButtonProcedure) {
+		super(mainId, cooldownInMS, procedure);
 	}
 };
 
-type SelectMenuProcedure = (interaction: AnySelectMenuInteraction<"cached">, theater: InteractionTheater, isDevMode: boolean, ...args: string[]) => void;
+type SelectMenuProcedure = (interaction: AnySelectMenuInteraction<"cached">, theater: InteractionTheater, isDevMode: boolean, args: string[]) => Promise<void>;
 
 export class SelectFunctionality extends InteractionFunctionality {
 	declare execute: SelectMenuProcedure;
 
 	/** IHP wrapper for any select responses */
-	constructor(mainIdArgument: string, cooldownInMS: number, procedure: SelectMenuProcedure) {
-		super(mainIdArgument, cooldownInMS, procedure);
+	constructor(mainId: string, cooldownInMS: number, procedure: SelectMenuProcedure) {
+		super(mainId, cooldownInMS, procedure);
 	}
 };
 
@@ -199,54 +199,48 @@ export type SelectOptionProcedure<T> = (interaction: AnySelectMenuInteraction<"c
 
 export class SelectOptionFunctionality<T> {
 	declare name: string;
-	declare execute: SelectOptionProcedure<T>
+	declare execute: SelectOptionProcedure<T>;
 
 	constructor(nameArgument: string, procedure: SelectOptionProcedure<T>) {
-		if (!nameArgument) {
-			throw new BuildError("missing select option name");
-		}
-		if (!procedure) {
-			throw new BuildError(`missing procedure for select option: ${nameArgument}`);
-		}
 		this.name = nameArgument;
 		this.execute = procedure;
 	}
 }
 
 export class ContextMenuFunctionality extends InteractionFunctionality {
-	declare execute: (interaction: UserContextMenuCommandInteraction<"cached"> | MessageContextMenuCommandInteraction<"cached">, theater: InteractionTheater, isDevMode: boolean) => void;
+	declare execute: (interaction: UserContextMenuCommandInteraction<"cached"> | MessageContextMenuCommandInteraction<"cached">, theater: InteractionTheater, isDevMode: boolean) => Promise<void>;
 	declare isPremium: boolean;
 	declare builder: ContextMenuCommandBuilder;
 
 	/** Wrapper properties for general context menus. Intended to be the basis for the two child types. */
-	constructor(mainIdArgument: string, defaultMemberPermission: MemberOf<PermissionFlags> | null, isPremiumFlow: boolean, contextEnums: InteractionContextType[], cooldownInMS: number, procedure: UserContextMenuProcedure | MessageContextMenuProcedure) {
-		super(mainIdArgument, cooldownInMS, procedure);
+	constructor(mainId: string, requiredPermission: MemberOf<PermissionFlags> | null, isPremiumFlow: boolean, allowedContexts: InteractionContextType[], cooldownInMS: number, procedure: UserContextMenuProcedure | MessageContextMenuProcedure) {
+		super(mainId, cooldownInMS, procedure);
 		this.isPremium = isPremiumFlow;
 		this.builder = new ContextMenuCommandBuilder()
-			.setName(mainIdArgument)
-			.setContexts(contextEnums);
-		if (defaultMemberPermission) {
-			this.builder.setDefaultMemberPermissions(defaultMemberPermission);
+			.setName(mainId)
+			.setContexts(allowedContexts);
+		if (requiredPermission) {
+			this.builder.setDefaultMemberPermissions(requiredPermission);
 		}
 	}
 };
 
-type UserContextMenuProcedure = (interaction: UserContextMenuCommandInteraction<"cached">, theater: InteractionTheater, isDevMode: boolean) => void;
+type UserContextMenuProcedure = (interaction: UserContextMenuCommandInteraction<"cached">, theater: InteractionTheater, isDevMode: boolean) => Promise<void>;
 
 export class UserContextMenuFunctionality extends ContextMenuFunctionality {
 	/** Wrapper properties for context menus on users. */
-	constructor(mainIdArgument: string, defaultMemberPermission: MemberOf<PermissionFlags> | null, isPremiumCommand: boolean, contextEnums: InteractionContextType[], cooldownInMS: number, procedure: UserContextMenuProcedure) {
-		super(mainIdArgument, defaultMemberPermission, isPremiumCommand, contextEnums, cooldownInMS, procedure);
-		this.builder = this.builder.setType(ApplicationCommandType.User);
+	constructor(mainId: string, requiredPermission: MemberOf<PermissionFlags> | null, isPremiumCommand: boolean, allowedContexts: InteractionContextType[], cooldownInMS: number, procedure: UserContextMenuProcedure) {
+		super(mainId, requiredPermission, isPremiumCommand, allowedContexts, cooldownInMS, procedure);
+		this.builder.setType(ApplicationCommandType.User);
 	}
 };
 
-type MessageContextMenuProcedure = (interaction: MessageContextMenuCommandInteraction<"cached">, theater: InteractionTheater, isDevMode: boolean) => void;
+type MessageContextMenuProcedure = (interaction: MessageContextMenuCommandInteraction<"cached">, theater: InteractionTheater, isDevMode: boolean) => Promise<void>;
 
 export class MessageContextMenuFunctionality extends ContextMenuFunctionality {
 	/** Wrapper properties for context menus on messages. */
-	constructor(mainIdArgument: string, defaultMemberPermission: MemberOf<PermissionFlags> | null, isPremiumCommand: boolean, contextEnums: InteractionContextType[], cooldownInMS: number, procedure: MessageContextMenuProcedure) {
-		super(mainIdArgument, defaultMemberPermission, isPremiumCommand, contextEnums, cooldownInMS, procedure);
-		this.builder = this.builder.setType(ApplicationCommandType.Message);
+	constructor(mainId: string, requiredPermission: MemberOf<PermissionFlags> | null, isPremiumCommand: boolean, allowedContexts: InteractionContextType[], cooldownInMS: number, procedure: MessageContextMenuProcedure) {
+		super(mainId, requiredPermission, isPremiumCommand, allowedContexts, cooldownInMS, procedure);
+		this.builder.setType(ApplicationCommandType.Message);
 	}
 };

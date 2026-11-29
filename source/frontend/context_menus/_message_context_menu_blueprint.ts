@@ -7,7 +7,7 @@ let logicLayer: LogicLayer;
 const mainId = "";
 export default new MessageContextMenuFunctionality(mainId, null, false, [InteractionContextType.Guild], 3000,
 	/** Specs */
-	(interaction, theater, isDevMode) => {
+	async (interaction, theater, isDevMode) => {
 
 	}
 ).setLogicLinker(logicBlob => {

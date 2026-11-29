@@ -6,13 +6,13 @@ import { aggregateSubcommands } from '../../shared/index.ts';
 let logicLayer: LogicLayer;
 
 const mainId = "reset";
-const { subcommandBuilders, executeDictionary: subcommandExecuteDictionary } = await aggregateSubcommands(mainId, [
+const { subcommandBuilders, subcommandProcedureDictionary } = await aggregateSubcommands(mainId, [
 	"all-hunter-stats.ts",
 	"server-settings.ts"
 ]);
 export default new CommandFunctionality(mainId, "Reset all bounty hunter stats, bounties, or server configs", PermissionFlagsBits.ManageGuild, false, [InteractionContextType.Guild], 3000,
-	(interaction, theater, isDevMode) => {
-		subcommandExecuteDictionary[interaction.options.getSubcommand()](interaction, theater, isDevMode, logicLayer);
+	async (interaction, theater, isDevMode) => {
+		subcommandProcedureDictionary[interaction.options.getSubcommand()](interaction, theater, isDevMode, logicLayer);
 	}
 ).setLogicLinker(logicBlob => {
 	logicLayer = logicBlob;

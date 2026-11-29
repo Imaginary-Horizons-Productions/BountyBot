@@ -6,7 +6,7 @@ import { aggregateSubcommands } from '../../shared/index.ts';
 let logicLayer: LogicLayer;
 
 const mainId = "evergreen";
-const { subcommandBuilders, executeDictionary: subcommandExecuteDictionary } = await aggregateSubcommands(mainId, [
+const { subcommandBuilders, subcommandProcedureDictionary } = await aggregateSubcommands(mainId, [
 	"post.ts",
 	"edit.ts",
 	"swap.ts",
@@ -15,8 +15,8 @@ const { subcommandBuilders, executeDictionary: subcommandExecuteDictionary } = a
 	"take-down.ts"
 ]);
 export default new CommandFunctionality(mainId, "Evergreen Bounties are not closed after completion; ideal for server-wide objectives", PermissionFlagsBits.ManageChannels, true, [InteractionContextType.Guild], 3000,
-	(interaction, theater, isDevMode) => {
-		subcommandExecuteDictionary[interaction.options.getSubcommand()](interaction, theater, isDevMode, logicLayer);
+	async (interaction, theater, isDevMode) => {
+		subcommandProcedureDictionary[interaction.options.getSubcommand()](interaction, theater, isDevMode, logicLayer);
 	}
 ).setLogicLinker(logicBlob => {
 	logicLayer = logicBlob;

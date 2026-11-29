@@ -14,7 +14,7 @@ import { announcementsChannelId, commandIds, lastPostedVersion, premium, SAFE_DE
 import { DatabaseOptionsDictionary, RunMode } from "./shared/json_serializers/DatabaseOptionsDictionary.ts";
 import { GoalProgressKind, type CooldownDictionary, type PremiumFlowList } from "./shared/types.ts";
 
-const runMode = (process.argv[2] || RunMode.Development) as RunMode;
+const runMode = process.argv[2] as RunMode || RunMode.Development;
 
 const log = console.log;
 
@@ -61,7 +61,6 @@ setContextMenuLogic(logicBlob);
 linkAllItemsToLogic(logicBlob);
 //#endregion
 
-const authPath = "../config/auth.json";
 const dAPIClient = new Client({
 	presence: {
 		activities: [{
@@ -72,7 +71,7 @@ const dAPIClient = new Client({
 	partials: [Partials.GuildMember, Partials.Message, Partials.Reaction],
 	intents: [IntentsBitField.Flags.Guilds, IntentsBitField.Flags.GuildMembers, IntentsBitField.Flags.GuildMessages, IntentsBitField.Flags.GuildMessageReactions]
 });
-dAPIClient.login((await import(authPath, { with: { type: "json" } })).default.token);
+dAPIClient.login((await import("../config/auth.json", { with: { type: "json" } })).token);
 
 //#region Event Handlers
 dAPIClient.on(Events.ClientReady, () => {
@@ -89,8 +88,8 @@ dAPIClient.on(Events.ClientReady, () => {
 	if (!isDevMode) {
 		(() => {
 			try {
-				import(authPath, { with: { type: "json" } }).then(auth => {
-					new REST({ version: "10" }).setToken(auth.default.token).put(
+				import("../config/auth.json", { with: { type: "json" } }).then(auth => {
+					new REST({ version: "10" }).setToken(auth.token).put(
 						Routes.applicationCommands(auth.botId),
 						{ body: [...slashData, ...contextMenuData] }
 					).then(commands => {
@@ -188,10 +187,10 @@ dAPIClient.on(Events.InteractionCreate, async interaction => {
 		[mainId, ...args] = interaction.customId.split(SAFE_DELIMITER);
 	}
 
-	const origin = await logicBlob.companies.constructInteractionTheater(interaction);
+	const theater = await logicBlob.companies.constructInteractionTheater(interaction);
 
 	//#region Ban Check
-	if (origin.hunter.isBanned && !(interaction.isCommand() && mainId === "moderation")) {
+	if (theater.hunter.isBanned && !(interaction.isCommand() && mainId === "moderation")) {
 		interaction.reply({ content: `You are banned from interacting with BountyBot on ${interaction.guild.name}.`, flags: MessageFlags.Ephemeral });
 		return;
 	}
@@ -221,13 +220,13 @@ dAPIClient.on(Events.InteractionCreate, async interaction => {
 
 	//#region Command execution
 	if (interaction.isContextMenuCommand()) {
-		getContextMenu(mainId).execute(interaction, origin, isDevMode);
+		getContextMenu(mainId).execute(interaction, theater, isDevMode);
 	} else if (interaction.isChatInputCommand()) {
-		getCommand(mainId).execute(interaction, origin, isDevMode);
+		getCommand(mainId).execute(interaction, theater, isDevMode);
 	} else if (interaction.isButton()) {
-		getButton(mainId).execute(interaction, origin, isDevMode, ...args);
+		getButton(mainId).execute(interaction, theater, isDevMode, args);
 	} else if (interaction.isAnySelectMenu()) {
-		getSelect(mainId).execute(interaction, origin, isDevMode, ...args);
+		getSelect(mainId).execute(interaction, theater, isDevMode, args);
 	}
 	//#endregion
 });

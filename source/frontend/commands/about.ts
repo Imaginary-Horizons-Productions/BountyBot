@@ -7,7 +7,7 @@ import { CommandFunctionality } from '../classes/index.ts';
 const mainId = "about";
 export default new CommandFunctionality(mainId, "Get BountyBot's description and contributors", null, false, [InteractionContextType.BotDM, InteractionContextType.Guild, InteractionContextType.PrivateChannel], 3000,
 	/** Get BountyBot's description and contributors */
-	(interaction, theater, isDevMode) => {
+	async (interaction, theater, isDevMode) => {
 		fs.promises.stat(fileURLToPath(import.meta.url)).then(stats => {
 			const avatarURL = interaction.client.user.avatarURL();
 			interaction.reply({

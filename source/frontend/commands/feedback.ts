@@ -33,7 +33,7 @@ const benefitId = "benefit";
 
 export default new CommandFunctionality(mainId, "Provide BountyBot feedback and get an invite to the test server", PermissionFlagsBits.SendMessages, false, [InteractionContextType.BotDM, InteractionContextType.Guild, InteractionContextType.PrivateChannel], 3000,
 	/** Open the modal associated with the feedback type to prompt more specific information */
-	(interaction, theater, isDevMode) => {
+	async (interaction, theater, isDevMode) => {
 		if (!testGuildId || !feedbackChannelId) {
 			interaction.reply({ content: "The test server is not yet configured to receive feedback, thanks for your patience.", flags: MessageFlags.Ephemeral });
 			return;

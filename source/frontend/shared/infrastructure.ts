@@ -2,14 +2,14 @@ import { SlashCommandSubcommandBuilder } from "discord.js";
 import { BuildError, type SelectOptionFunctionality, type SelectOptionProcedure, type SubcommandFunctionality, type SubcommandProcedure } from "../classes/index.ts";
 
 export async function aggregateSubcommands(mainId: string, fileList: string[]) {
-	const mappings: { subcommandBuilders: SlashCommandSubcommandBuilder[], executeDictionary: Record<string, SubcommandProcedure> } = {
+	const mappings: { subcommandBuilders: SlashCommandSubcommandBuilder[], subcommandProcedureDictionary: Record<string, SubcommandProcedure> } = {
 		subcommandBuilders: [],
-		executeDictionary: {}
+		subcommandProcedureDictionary: {}
 	};
 	for (const fileName of fileList) {
 		const subcommand = (await import(`../commands/${mainId}/${fileName}`)).default as SubcommandFunctionality;
 		mappings.subcommandBuilders.push(subcommand.builder);
-		mappings.executeDictionary[subcommand.builder.name] = subcommand.procedure;
+		mappings.subcommandProcedureDictionary[subcommand.builder.name] = subcommand.procedure;
 	};
 	return mappings;
 };

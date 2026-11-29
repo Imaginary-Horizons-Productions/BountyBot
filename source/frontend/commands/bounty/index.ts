@@ -6,7 +6,7 @@ import { aggregateSubcommands } from '../../shared/index.ts';
 let logicLayer: LogicLayer;
 
 const mainId = "bounty";
-const { subcommandBuilders, executeDictionary: subcommandExecuteDictionary } = await aggregateSubcommands(mainId, [
+const { subcommandBuilders, subcommandProcedureDictionary } = await aggregateSubcommands(mainId, [
 	"complete.ts",
 	"edit.ts",
 	"list.ts",
@@ -20,7 +20,7 @@ const { subcommandBuilders, executeDictionary: subcommandExecuteDictionary } = a
 ]);
 export default new CommandFunctionality(mainId, "Bounties are user-created objectives for other server members to complete", PermissionFlagsBits.SendMessages, false, [InteractionContextType.Guild], 3000,
 	async (interaction, theater, isDevMode) => {
-		subcommandExecuteDictionary[interaction.options.getSubcommand()](interaction, theater, isDevMode, logicLayer);
+		subcommandProcedureDictionary[interaction.options.getSubcommand()](interaction, theater, isDevMode, logicLayer);
 	}
 ).setLogicLinker(logicBlob => {
 	logicLayer = logicBlob;
