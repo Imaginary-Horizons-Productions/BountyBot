@@ -7,7 +7,7 @@
 		"initialize": "npm ci && node ./scripts/initialize.ts"
 	},
 	"dependencies": {
-		"@sapphire/discord.js-utilities": "7.3.3",
+		"@sapphire/discord.js-utilities": "8.0.0",
 		"discord.js": "14.28.1",
 		"node-cron": "4.2.1",
 		"sequelize": "6.37.8",
