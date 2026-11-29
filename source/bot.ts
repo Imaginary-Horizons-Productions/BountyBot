@@ -19,13 +19,13 @@ const runMode = process.argv[2] as RunMode || RunMode.Development;
 const log = console.log;
 
 console.log = function () {
-	log.apply(console, [`${time(Math.floor(Date.now() / 1000))} ${runMode} mode`, ...arguments]);
+	log.apply(console, [`${time()} ${runMode} mode:`, ...arguments]);
 }
 
 const error = console.error;
 
 console.error = function () {
-	error.apply(console, [`${time(Math.floor(Date.now() / 1000))} ${runMode} mode`, ...arguments]);
+	error.apply(console, [`${time()} ${runMode} mode:`, ...arguments]);
 }
 
 //#region pre-Client Setup
