@@ -26,10 +26,10 @@ jobs:
           folder: '.'
 
       - name: Setup npm
-        run: npm ci --omit dev && node scripts/initialize.js
+        run: npm ci --omit dev && node scripts/initialize.ts
 
       - name: Update Commands
-        run: node scripts/updateWiki.js
+        run: node scripts/updateWiki.ts
 
       - name: Push Changes to Repo
         run: |
