@@ -38,7 +38,7 @@ export async function wasAlreadySeconded(toastId: Snowflake, seconderId: Snowfla
 }
 
 /** *Find the specified Toast* */
-export function findToastByPK(toastId: Snowflake) {
+export function findToastByPK(toastId: string) {
 	return db.Toasts.findByPk(toastId, { include: db.Recipients });
 }
 
