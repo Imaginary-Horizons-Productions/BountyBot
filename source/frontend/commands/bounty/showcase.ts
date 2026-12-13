@@ -65,8 +65,11 @@ export default new SubcommandFunctionality("showcase", "Show the embed for one o
 
 		if (bountyThread) {
 			if (modalSubmission.guild.members.me?.permissions.has(PermissionFlagsBits.ManageThreads)) {
-				(await bountyThread.fetchStarterMessage())?.edit({ embeds: [embed] });
-				await unarchiveAndUnlockThread(bountyThread, "bounty showcased by poster");
+				const starterMessage = await bountyThread.fetchStarterMessage();
+				if (starterMessage) {
+					await unarchiveAndUnlockThread(bountyThread, "bounty showcased by poster");
+					starterMessage.edit({ embeds: [embed] });
+				}
 			}
 			if (bountyThread.sendable) {
 				bountyThread.send({ content: `${modalSubmission.member} increased the reward on this bounty!`, flags: MessageFlags.SuppressNotifications });
