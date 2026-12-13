@@ -50,12 +50,10 @@ export default new CommandFunctionality(mainId, "Get the BountyBot stats for you
 					}
 					const mostSecondedToast = await logicLayer.toasts.findMostSecondedToast(target.id, guild.id);
 
-					if (isNotNull(mostSecondedToast)) {
-						interaction.reply({
-							embeds: [hunterProfileEmbed(hunter, target, currentHunterLevel, currentLevelThreshold, nextLevelThreshold, currentParticipation, rankName, previousParticipations, mostSecondedToast)],
-							flags: MessageFlags.Ephemeral
-						});
-					}
+					interaction.reply({
+						embeds: [hunterProfileEmbed(hunter, target, currentHunterLevel, currentLevelThreshold, nextLevelThreshold, currentParticipation, rankName, previousParticipations, mostSecondedToast)],
+						flags: MessageFlags.Ephemeral
+					});
 				})
 			}
 		} else {
