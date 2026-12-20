@@ -71,7 +71,7 @@ export default new UserContextMenuFunctionality(mainId, PermissionFlagsBits.Send
 			}
 			companyReceipt.guildName = interaction.guild.name;
 
-			const embeds = [toastEmbed(theater.company.toastThumbnailURL, toastText, [interaction.targetId], modalSubmission.member, goalProgress)];
+			const embeds = [toastEmbed(theater.company.toastThumbnailURL, toastText, [interaction.targetId], modalSubmission.member, goalProgress, false)];
 			if (goalProgress.goalCompleted) {
 				embeds.push(goalCompletionEmbed(goalProgress.contributorIds));
 			}

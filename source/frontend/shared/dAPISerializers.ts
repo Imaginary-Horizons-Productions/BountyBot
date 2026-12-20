@@ -471,7 +471,7 @@ export function bountyEmbed(bounty: DatabaseTypes.Bounty, posterGuildMember: Gui
 	return embed;
 }
 
-export function toastEmbed(thumbnailURL: string, toastText: string, recipientIds: string[], senderMember: GuildMember, goalProgress: { goalCompleted: boolean; currentGP: number; requiredGP: number; }, imageURL?: string | null, seconderMentions?: string[]) {
+export function toastEmbed(thumbnailURL: string, toastText: string, recipientIds: string[], senderMember: GuildMember, goalProgress: { goalCompleted: boolean; currentGP: number; requiredGP: number; }, isReactionToast: boolean, imageURL?: string | null, seconderMentions?: string[]) {
 	const footerOptions: EmbedFooterOptions = { text: senderMember.displayName };
 	const iconURL = senderMember.user.avatarURL();
 	if (iconURL) {
@@ -480,7 +480,7 @@ export function toastEmbed(thumbnailURL: string, toastText: string, recipientIds
 	const embed = new EmbedBuilder().setColor(BountyBotColors.Parchment)
 		.setThumbnail(thumbnailURL)
 		.setTitle(toastText)
-		.setDescription(`A toast to ${sentenceListEN(recipientIds.map(id => userMention(id)))}!`)
+		.setDescription(`A ${isReactionToast ? "reaction " : ""}toast to ${sentenceListEN(recipientIds.map(id => userMention(id)))}!`)
 		.setFooter(footerOptions);
 	if (goalProgress.goalCompleted) {
 		embed.addFields({ name: "Server Goal", value: `${fillableTextBar(15, 15, 15)} Complete!` });
