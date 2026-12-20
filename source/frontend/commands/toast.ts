@@ -105,7 +105,7 @@ export default new CommandFunctionality(mainId, "Raise a toast to other bounty h
 		}
 		companyReceipt.guildName = interaction.guild.name;
 
-		const embeds = [toastEmbed(theater.company.toastThumbnailURL, toastText, Array.from(validatedToasteeIds), interaction.member, goalProgress, attachment?.url)];
+		const embeds = [toastEmbed(theater.company.toastThumbnailURL, toastText, Array.from(validatedToasteeIds), interaction.member, goalProgress, false, attachment?.url)];
 		if (goalProgress.goalCompleted) {
 			embeds.push(goalCompletionEmbed(goalProgress.contributorIds));
 		}

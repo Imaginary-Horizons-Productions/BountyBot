@@ -286,8 +286,13 @@ dAPIClient.on(Events.MessageReactionAdd, async (reaction, user) => {
 		return;
 	}
 
-	// Reject if interacting user has already seconded toast
+	// Reject seconding own toast if not in development mode
 	const existingToast = await logicBlob.toasts.findToastByMessageId(hostMessage.id);
+	if (!isDevMode && existingToast && existingToast.senderId === user.id) {
+		return;
+	}
+
+	// Reject if interacting user has already seconded toast
 	if (existingToast && await logicBlob.toasts.wasAlreadySeconded(existingToast.id, user.id)) {
 		return;
 	}
@@ -309,7 +314,7 @@ dAPIClient.on(Events.MessageReactionAdd, async (reaction, user) => {
 		const currentCompanyLevel = DatabaseTypes.Company.getLevel(company.getXP(await logicBlob.hunters.getCompanyHunterMap(guild.id)));
 		const { companyReceipt, goalProgress } = await logicBlob.goals.progressGoal(company, GoalProgressKind.Seconding, interactingHunter, season, !!hunterReceipts.size);
 		const toastMessage = await reaction.message.channel.messages.fetch(existingToast.toastMessageId);
-		toastMessage.edit({ embeds: [toastEmbed(company.toastThumbnailURL, existingToast.text, recipientIds, await guild.members.fetch(user.id), goalProgress, existingToast.imageURL, await logicBlob.toasts.findSecondingMentions(existingToast.id))] });
+		toastMessage.edit({ embeds: [toastEmbed(company.toastThumbnailURL, existingToast.text, recipientIds, await guild.members.fetch(user.id), goalProgress, true, existingToast.imageURL, await logicBlob.toasts.findSecondingMentions(existingToast.id))] });
 		companyReceipt.guildName = guild.name;
 		if (goalProgress.goalCompleted) {
 			completedGoalContributorIds = goalProgress.contributorIds;
@@ -330,7 +335,7 @@ dAPIClient.on(Events.MessageReactionAdd, async (reaction, user) => {
 	} else {
 		// If no extant toast, create Toast
 		const hunterMap = await logicBlob.hunters.getCompanyHunterMap(guild.id);
-		const toastText = `${randomCongratulatoryPhrase()}! Reaction Toast: ${hostMessage.url}`;
+		const toastText = `${randomCongratulatoryPhrase()}! ${hostMessage.url}`;
 		const { toastId, hunterReceipts } = await logicBlob.toasts.raiseToast(guild, company, user.id, recipientIds, hunterMap, season.id, toastText, null, hostMessage.id);
 
 		const { companyReceipt, goalProgress } = await logicBlob.goals.progressGoal(company, GoalProgressKind.Toast, interactingHunter, season, !!hunterReceipts.size);
@@ -344,7 +349,7 @@ dAPIClient.on(Events.MessageReactionAdd, async (reaction, user) => {
 		}
 
 		reaction.message.channel.send({
-			embeds: [toastEmbed(company.toastThumbnailURL, toastText, recipientIds, await guild.members.fetch(user.id), goalProgress)],
+			embeds: [toastEmbed(company.toastThumbnailURL, toastText, recipientIds, await guild.members.fetch(user.id), goalProgress, true)],
 			components: [secondingButtonRow(toastId)],
 		}).then(async message => {
 			await logicBlob.toasts.setToastMessageId(toastId, message.id);
